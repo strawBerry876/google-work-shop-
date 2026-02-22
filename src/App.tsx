@@ -86,8 +86,13 @@ export default function App() {
   useEffect(() => {
     const handleOAuthMessage = (event: MessageEvent) => {
       if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
-        setUsername(event.data.username);
-        // Proceed with registration using the OAuth username
+        const oauthUsername = event.data.username;
+        setUsername(oauthUsername);
+        // Automatically trigger registration for OAuth users
+        setTimeout(() => {
+          const btn = document.getElementById('register-btn');
+          if (btn) btn.click();
+        }, 100);
       }
     };
     window.addEventListener('message', handleOAuthMessage);
@@ -98,6 +103,9 @@ export default function App() {
     const storedUser = localStorage.getItem("chat_username");
     if (storedUser) {
       setUsername(storedUser);
+      // For this POC, we'll assume if they have a stored username, they are "registered"
+      // In a real app, you'd verify the session or keys.
+      setIsRegistered(true);
     }
     fetchUsers();
   }, []);
@@ -353,9 +361,14 @@ export default function App() {
                 <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Choose a Handle</label>
                 <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. Satoshi" className="w-full px-5 py-4 rounded-2xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all placeholder:text-zinc-600" />
               </div>
-              <button onClick={handleRegister} disabled={loading || !username} className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-bold hover:bg-emerald-400 transition-all disabled:opacity-50 flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/20">
+              <button 
+                id="register-btn"
+                onClick={handleRegister} 
+                disabled={loading || !username} 
+                className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-bold hover:bg-emerald-400 transition-all disabled:opacity-50 flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/20"
+              >
                 {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Lock className="w-5 h-5" />}
-                Initialize Identity
+                {loading ? "Securing Session..." : "Enter Secure Chat"}
               </button>
               
               <div className="relative py-4">

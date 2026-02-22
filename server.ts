@@ -106,7 +106,7 @@ async function startServer() {
     try {
       db.prepare(`
         INSERT OR REPLACE INTO users (username, email, avatarUrl, identityPublicKey, signedPreKey, signature, registrationId)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `).run(username, email || null, avatarUrl || null, identityPublicKey, signedPreKey, signature, registrationId);
 
       db.prepare("DELETE FROM one_time_pre_keys WHERE username = ?").run(username);
